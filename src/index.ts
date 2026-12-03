@@ -38,6 +38,9 @@ if (cluster.isPrimary) {
   });
 
   createIO();
+  if (env.TYPE === "ws") {
+    import("./proto");
+  }
   prisma.$connect().then(() => {
     Log.info('Connected to PostgreSQL');
 
@@ -152,12 +155,12 @@ async function scheduleDeleteAccountContent() {
     const messages = !rawMessages.length
       ? []
       : await prisma.message.findMany({
-          take: 300,
-          select: { id: true, attachments: { select: { path: true } } },
-          where: {
-            id: { in: rawMessages.map((m) => m.id) },
-          },
-        });
+        take: 300,
+        select: { id: true, attachments: { select: { path: true } } },
+        where: {
+          id: { in: rawMessages.map((m) => m.id) },
+        },
+      });
     const messageAttachments = messages.filter((m) => m.attachments.length).map((m) => m.attachments[0]?.path);
     const messageIds = messages.map((m) => m.id);
 

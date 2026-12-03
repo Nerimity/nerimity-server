@@ -5,6 +5,7 @@
   "main": "dist/index.js",
   "type": "module",
   "scripts": {
+    "proto:gen": "proto-loader-gen-types --keepCase --longs=String --enums=String --defaults --oneofs --grpcLib=@grpc/grpc-js --outDir=src/generated ./proto/socket.proto",
     "dev": "concurrently \"pnpm dev-api\" \"pnpm dev-ws\"",
     "start-dist-both": "concurrently \"pnpm start-dist-api\" \"pnpm start-dist-ws\"",
     "start-dist-api": "node --trace-warnings --enable-source-maps dist/api/index.mjs --api",
@@ -52,6 +53,8 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
+    "@grpc/grpc-js": "^1.14.7",
+    "@grpc/proto-loader": "^0.8.1",
     "@nerimity/flakeid": "^1.0.3",
     "@nerimity/html-embed": "^1.2.1",
     "@nerimity/mimiqueue": "^2.1.3",
