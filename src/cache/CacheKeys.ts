@@ -36,6 +36,6 @@ export const RATE_LIMIT_KEY_STRING = (id: string) => `${PREFIX}RATE_LIMIT:${id}`
 // tracks how many times the user has been rate limited in 3 minutes.
 export const RATE_LIMIT_ITTER_KEY_STRING = (id: string) => `${PREFIX}RATE_LIMIT_ITTER:${id}` as const;
 
-export const ALLOWED_IP_KEY_SET = () => `${PREFIX}ALLOWED_IP` as const;
+export const ALLOWED_IP_KEY_STRING = (ip: string) => `${PREFIX}ALLOWED_IP:${ip}` as const;
 
 export const POST_VIEWS_KEY = (postId: string) => `${PREFIX}POST_VIEWS:${postId}`;

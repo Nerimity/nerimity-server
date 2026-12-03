@@ -2,7 +2,7 @@ import { decryptToken } from '../common/JWT';
 import { redisClient } from '../common/redis';
 import { UserStatus } from '../types/User';
 import { getSuspensionDetails, getUserWithAccount, isIpBanned } from '../services/User/User';
-import { USER_CACHE_KEY_STRING, ALLOWED_IP_KEY_SET, CONNECTED_SOCKET_ID_KEY_SET, CONNECTED_USER_ID_KEY_STRING, GOOGLE_DRIVE_ACCESS_TOKEN, USER_PRESENCE_KEY_STRING, SESSION_ID_TO_USER_ID } from './CacheKeys';
+import { USER_CACHE_KEY_STRING, CONNECTED_SOCKET_ID_KEY_SET, CONNECTED_USER_ID_KEY_STRING, GOOGLE_DRIVE_ACCESS_TOKEN, USER_PRESENCE_KEY_STRING, SESSION_ID_TO_USER_ID, ALLOWED_IP_KEY_STRING } from './CacheKeys';
 import { prisma, publicUserExcludeFields } from '../common/database';
 import { removeDuplicates } from '../common/utils';
 import { hasBit, USER_BADGES } from '../common/Bitwise';
@@ -479,26 +479,24 @@ export async function getAllConnectedUserIds() {
   return keys.map((k) => k.split(':')[1]);
 }
 
-export async function addAllowedIPCache(ipAddress: string) {
-  const key = ALLOWED_IP_KEY_SET();
-  const multi = redisClient.multi();
+// 1 hour
+const ALLOWED_IP_TTL_SECONDS = 60 * 60;
 
-  multi.sAdd(key, ipAddress);
-  // expire key every 1 hour
-  multi.expire(key, 60 * 60);
-  await multi.exec();
+
+export async function addAllowedIPCache(ipAddress: string) {
+  await redisClient.set(ALLOWED_IP_KEY_STRING(ipAddress), "1", {
+    EX: ALLOWED_IP_TTL_SECONDS,
+  });
 }
 
 export async function removeAllowedIPsCache(ipAddresses: string[]) {
   if (!ipAddresses.length) return;
-  const key = ALLOWED_IP_KEY_SET();
-  await redisClient.sRem(key, ipAddresses);
+  await redisClient.del(ipAddresses.map(ALLOWED_IP_KEY_STRING));
 }
 
 export async function isIPAllowedCache(ipAddress: string) {
-  const key = ALLOWED_IP_KEY_SET();
-  const exists = await redisClient.sIsMember(key, ipAddress);
-  return exists;
+  const count = await redisClient.exists(ALLOWED_IP_KEY_STRING(ipAddress));
+  return count === 1;
 }
 
 export async function addGoogleDriveAccessTokenCache(userId: string, accessToken: string) {
