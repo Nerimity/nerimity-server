@@ -223,7 +223,7 @@ export async function updateCachePresence({ userId, socketId, presence }: Update
   let shouldEmit = !isOffline;
 
   const didPresenceChange = presence.status !== undefined && presence.status !== currentStatus[0]?.status;
-  
+
   const didCustomChange = presence.custom !== undefined && presence.custom !== currentStatus[0]?.custom;
 
   if (!didPresenceChange && !didCustomChange) {
@@ -362,16 +362,16 @@ async function storeUserCache(userId: string, beforeCache?: (user: UserCache) =>
   const userCache: UserCache = {
     ...(user.account
       ? {
-          account: {
-            id: user.account!.id,
-            emailConfirmed: user.account!.emailConfirmed,
-          },
-        }
+        account: {
+          id: user.account!.id,
+          emailConfirmed: user.account!.emailConfirmed,
+        },
+      }
       : {
-          application: {
-            id: user.application!.id,
-          },
-        }),
+        application: {
+          id: user.application!.id,
+        },
+      }),
     ...(user.shadowBan ? { shadowBanned: true } : {}),
     id: user.id,
     username: user.username,
