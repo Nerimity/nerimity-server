@@ -38,9 +38,9 @@ if (cluster.isPrimary) {
   });
 
   createIO();
-  if (env.TYPE === "ws") {
-    import("./proto");
-  }
+  // if (env.TYPE === "ws") {
+  //   import("./proto");
+  // }
   prisma.$connect().then(() => {
     Log.info('Connected to PostgreSQL');
 
@@ -223,7 +223,7 @@ function scheduleDeleteMessages() {
     }
 
     if (details.deletingAttachments) {
-      const [count , err] = await deleteChannelAttachmentBatch(details.channelId);
+      const [count, err] = await deleteChannelAttachmentBatch(details.channelId);
 
       if (err?.type && err.type !== 'INVALID_PATH') {
         console.trace(err);
@@ -236,7 +236,7 @@ function scheduleDeleteMessages() {
         });
       }
       if (count) {
-        Log.info('Deleted '+ count + ' attachments from ' + details.channelId)
+        Log.info('Deleted ' + count + ' attachments from ' + details.channelId)
       }
     }
 
