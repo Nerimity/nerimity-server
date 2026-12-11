@@ -35,6 +35,7 @@ import { serverWelcomeQuestionsGet } from './serverWelcomeQuestionsGet';
 import { serverWelcomeQuestionGet } from './serverWelcomeQuestionGet';
 import { serverWelcomeQuestionUpdate } from './serverWelcomeQuestionUpdate';
 import { serverWelcomeQuestionDelete } from './serverWelcomeQuestionDelete';
+import { serverWelcomeQuestionUpdateOrder } from './serverWelcomeQuestionUpdateOrder';
 import { serverWelcomeAnswer } from './serverWelcomeAnswer';
 import { serverWelcomeAnswerRemove } from './serverWelcomeAnswerRemove';
 import { serverMemberProfileUpdate } from './serveMemberProfileUpdate';
@@ -134,6 +135,7 @@ serverWelcomeQuestionsGet(ServersRouter);
 serverWelcomeQuestionGet(ServersRouter);
 serverWelcomeQuestionUpdate(ServersRouter);
 serverWelcomeQuestionDelete(ServersRouter);
+serverWelcomeQuestionUpdateOrder(ServersRouter);
 
 serverWelcomeAnswer(ServersRouter);
 serverWelcomeAnswerRemove(ServersRouter);

@@ -1130,14 +1130,11 @@ type UpdateServerWelcomeQuestionOpts = {
   id: string;
   serverId: string;
   title?: string;
-  order?: number;
   multiselect?: boolean;
   answers: Partial<Answer & { id: string }>[];
 };
 
 export const updateServerWelcomeQuestion = async (opts: UpdateServerWelcomeQuestionOpts) => {
-  if (opts.order && (opts.order < 0 || opts.order > 20)) return [null, generateError('Invalid order.')] as const;
-
   if (opts.answers) {
     for (let i = 0; i < opts.answers.length; i++) {
       const answer = opts.answers[i]!;
@@ -1189,7 +1186,6 @@ export const updateServerWelcomeQuestion = async (opts: UpdateServerWelcomeQuest
       data: {
         ...addToObjectIfExists('title', opts.title),
         ...addToObjectIfExists('multiselect', opts.multiselect),
-        ...addToObjectIfExists('order', opts.order),
       },
     }),
     ...opts.answers.map((answer) =>
@@ -1241,13 +1237,54 @@ export const updateServerWelcomeQuestion = async (opts: UpdateServerWelcomeQuest
   return [question, null] as const;
 };
 
+interface UpdateServerWelcomeQuestionOrderOpts {
+  serverId: string;
+  questions: { id: string; order: number }[];
+}
+
+export const updateServerWelcomeQuestionOrder = async (opts: UpdateServerWelcomeQuestionOrderOpts) => {
+  const questions = await prisma.serverWelcomeQuestion.findMany({
+    where: { serverId: opts.serverId },
+    select: { id: true },
+  });
+
+  const questionIds = questions.map((question) => question.id);
+  const newQuestionIds = opts.questions.map((question) => question.id);
+
+  if (newQuestionIds.length !== questionIds.length) {
+    return [null, generateError('Question count does not match.')] as const;
+  }
+  if (new Set(newQuestionIds).size !== newQuestionIds.length) {
+    return [null, generateError('Duplicate question ids.')] as const;
+  }
+  if (newQuestionIds.some((id) => !questionIds.includes(id))) {
+    return [null, generateError('Invalid question ids.')] as const;
+  }
+
+  const orders = opts.questions.map((question) => question.order);
+  if (new Set(orders).size !== orders.length) {
+    return [null, generateError('Duplicate question orders.')] as const;
+  }
+
+  await prisma.$transaction(
+    opts.questions.map((question) =>
+      prisma.serverWelcomeQuestion.update({
+        where: { id: question.id, serverId: opts.serverId },
+        data: { order: question.order },
+      })
+    )
+  );
+
+  return [{ success: true }, null] as const;
+};
+
 export const getServerWelcomeQuestions = async (serverId: string, memberId?: string) => {
   const questions = await prisma.serverWelcomeQuestion.findMany({
     where: { serverId },
-    orderBy: { createdAt: 'asc' },
+    orderBy: [{ order: 'asc' }, { createdAt: 'asc' }],
     include: {
       answers: {
-        orderBy: { createdAt: 'asc' },
+        orderBy: [{ order: 'asc' }, { createdAt: 'asc' }],
         select: {
           order: true,
           _count: { select: { answeredUsers: true } },
@@ -1297,7 +1334,7 @@ export const getServerWelcomeQuestion = async (serverId: string, questionId: str
     where: { serverId: serverId, id: questionId },
     include: {
       answers: {
-        orderBy: { createdAt: 'asc' },
+        orderBy: [{ order: 'asc' }, { createdAt: 'asc' }],
         select: {
           order: true,
           _count: { select: { answeredUsers: true } },
