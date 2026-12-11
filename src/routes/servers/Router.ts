@@ -132,10 +132,10 @@ serverEmojiDelete(ServersRouter);
 
 serverWelcomeQuestionCreate(ServersRouter);
 serverWelcomeQuestionsGet(ServersRouter);
+serverWelcomeQuestionUpdateOrder(ServersRouter);
 serverWelcomeQuestionGet(ServersRouter);
 serverWelcomeQuestionUpdate(ServersRouter);
 serverWelcomeQuestionDelete(ServersRouter);
-serverWelcomeQuestionUpdateOrder(ServersRouter);
 
 serverWelcomeAnswer(ServersRouter);
 serverWelcomeAnswerRemove(ServersRouter);
