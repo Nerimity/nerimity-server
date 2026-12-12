@@ -1174,7 +1174,7 @@ export const updateServerWelcomeQuestion = async (opts: UpdateServerWelcomeQuest
   const removedAnswerIds = existingAnswerIds.filter((id) => !opts.answers.find((answer) => answer.id === id));
 
   await prisma.$transaction([
-    ...(opts.answers.length && removedAnswerIds.length
+    ...(removedAnswerIds.length
       ? [
         prisma.serverWelcomeAnswer.deleteMany({
           where: { id: { in: removedAnswerIds }, questionId: opts.id },
