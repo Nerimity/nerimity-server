@@ -8,6 +8,7 @@ import { updateUser } from '../../services/User/updateUser';
 import { updateBot } from '../../services/Application';
 import { verifyUpload } from '../../common/nerimityCDN';
 import { hasBadWord } from '../../common/badWords';
+import { isValidHex } from '@src/common/utils';
 
 export function userUpdate(Router: Router) {
   Router.post(
@@ -26,9 +27,9 @@ export function userUpdate(Router: Router) {
     body('socketId').isString().withMessage('socketId must be a string.').isLength({ min: 4, max: 164 }).withMessage('socketId must be between 4 and 255 characters long.').optional({ nullable: true }),
 
     body('bio').isString().withMessage('Bio must be a string.').isLength({ min: 1, max: 1000 }).withMessage('Bio must be between 1 and 1000 characters long.').optional({ nullable: true }),
-    body('bgColorOne').isString().withMessage('bgColorOne must be a string.').isLength({ min: 4, max: 100 }).optional({ nullable: true }),
-    body('bgColorTwo').isString().withMessage('bgColorTwo must be a string.').isLength({ min: 4, max: 100 }).optional({ nullable: true }),
-    body('primaryColor').isString().withMessage('primaryColor must be a string.').isLength({ min: 4, max: 100 }).optional({ nullable: true }),
+    body('bgColorOne').isString().custom(isValidHex).withMessage('bgColorOne must be a hex colour.').optional({ nullable: true }),
+    body('bgColorTwo').isString().custom(isValidHex).withMessage('bgColorTwo must be a hex colour.').optional({ nullable: true }),
+    body('primaryColor').isString().custom(isValidHex).withMessage('primaryColor must be a hex colour.').optional({ nullable: true }),
     body('clanServerId').isString().withMessage('clanServerId must be a string.').isLength({ min: 4, max: 100 }).optional({ nullable: true }),
 
     body('font').isNumeric().withMessage('Font must be a number.').isInt({ min: 0, max: 10 }).withMessage('Font must be between 0 and 10.').optional({ nullable: true }),
@@ -142,8 +143,8 @@ async function route(req: Request, res: Response) {
       userId: req.userCache.id,
       ...(Object.keys(profile).length
         ? {
-            profile,
-          }
+          profile,
+        }
         : {}),
     });
 
@@ -172,8 +173,8 @@ async function route(req: Request, res: Response) {
     ...addToObjectIfExists('lastOnlineStatus', body.lastOnlineStatus),
     ...(Object.keys(profile).length
       ? {
-          profile,
-        }
+        profile,
+      }
       : {}),
   });
 
