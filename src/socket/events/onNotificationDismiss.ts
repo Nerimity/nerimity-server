@@ -7,6 +7,7 @@ interface Payload {
 }
 
 export async function onNotificationDismiss(socket: Socket, payload: Payload) {
+  if (!payload) return;
   const userId = await getUserIdBySocketId(socket.id);
   if (!userId) return;
 
