@@ -43,9 +43,10 @@ export function channelVerification(opts?: Options) {
       req.serverCache = channel.server;
     }
 
-    const isDMChannel = channel.type === ChannelType.DM_TEXT && channel?.inbox?.recipientId;
-
-    if (isDMChannel) {
+    if (channel.type === ChannelType.DM_TEXT) {
+      if (!channel.inbox?.recipientId) {
+        return res.status(403).json(generateError('You are not a member of this channel.'));
+      }
       const isRecipient = channel.inbox.recipientId === req.userCache.id;
       const isCreator = channel.inbox.createdById === req.userCache.id;
       if (!isRecipient && !isCreator) {

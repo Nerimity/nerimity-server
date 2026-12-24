@@ -220,7 +220,10 @@ const addChannelToCache = async (channelId: string, userId?: string) => {
   const stringifiedChannel = JSON.stringify(channel);
 
   if (channel.type === ChannelType.DM_TEXT) {
+    if (!userId) return [null, 'User not found.'] as const;
     const inbox = await getInboxCache(channelId, userId);
+    if (!inbox) return [null, 'Inbox not found.'] as const;
+    await redisClient.set(DM_CHANNEL_KEY_STRING(channelId), stringifiedChannel);
     return [{ ...JSON.parse(stringifiedChannel), inbox } as ChannelCache, null] as const;
   }
 
