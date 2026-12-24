@@ -1,4 +1,5 @@
 import { postJson, type ApiError } from './apiClient';
+import { genId } from './generateId';
 
 type RegisterPayload = {
   email: string;
@@ -18,3 +19,16 @@ export const sendEmailConfirmCode = (token: string) =>
 
 export const emailConfirmCode = (code: string, token: string) =>
   postJson<{status: boolean}>('/users/emails/verify', {token: token, query: {code}});
+
+export const createConfirmedUser = async () => {
+  const suffix = genId();
+  const user = await registerUser({
+    email: `test_${suffix}@example.com`,
+    username: `testuser_${suffix}`,
+    password: 'pass1234',
+  });
+  const confirm = await sendEmailConfirmCode(user.token);
+  const code = confirm.message.split(': ')[2]!;
+  await emailConfirmCode(code, user.token);
+  return user;
+};

@@ -9,7 +9,12 @@ type CreateMessagePayload = {
 type CreateMessageResponse = {
   id: string;
   content: string;
-}
+  quotedMessages: {
+    id: string;
+    content: string;
+    channelId: string;
+  }[];
+};
 
 export const createChannelMessage = (channelId: String, payload: CreateMessagePayload, token: string) =>
   postJson<CreateMessageResponse>(`/channels/${channelId}/messages`, {body: payload, token});
