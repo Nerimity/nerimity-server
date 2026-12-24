@@ -103,7 +103,7 @@ if (env.TYPE === 'api') {
 
 
   function logApi(req: any, res: any, next: any) {
-    console.log(req.method, req.originalUrl, req.body);
+    console.log(req.method, req.originalUrl, req.userIP, req.body);
     next();
   }
 
