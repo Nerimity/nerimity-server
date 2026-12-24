@@ -26,6 +26,7 @@ import { removeManyWebhookCache } from '../cache/WebhookCache';
 import { createSystemMessage } from './Message/MessageCreateSystem';
 import * as nerimityCDN from '../common/nerimityCDN';
 import { leaveVoiceChannel } from './Voice';
+import { getTopRole } from './ServerMember';
 
 const ServerMemberWithLastOnlineDetails = {
   include: { user: { select: { ...publicUserExcludeFields, lastOnlineAt: true, lastOnlineStatus: true } } },
@@ -1057,6 +1058,7 @@ interface AddServerWelcomeQuestionOpts {
   title: string;
   multiselect: boolean;
   answers: Answer[];
+  createdByUserId: string;
 }
 
 export const addServerWelcomeQuestion = async (opts: AddServerWelcomeQuestionOpts) => {
@@ -1089,8 +1091,19 @@ export const addServerWelcomeQuestion = async (opts: AddServerWelcomeQuestionOpt
         not: server.defaultRoleId,
       },
     },
-    select: { id: true },
+    select: { id: true, order: true },
   });
+
+  if (server.createdById !== opts.createdByUserId && validRoles.length) {
+    const [currentTopRole, topRoleError] = await getTopRole(opts.serverId, opts.createdByUserId);
+    if (topRoleError) return [null, topRoleError] as const;
+
+    const hasHigherRole = validRoles.some((role) => role.order >= currentTopRole.order);
+    if (hasHigherRole) {
+      return [null, generateError("One or more roles cannot be applied because you don't have priority.", 'answers')] as const;
+    }
+  }
+
   const validRoleIds = validRoles.map((validRole) => validRole.id);
 
   const newQuestion = await prisma.serverWelcomeQuestion.create({
@@ -1132,6 +1145,7 @@ type UpdateServerWelcomeQuestionOpts = {
   title?: string;
   multiselect?: boolean;
   answers: Partial<Answer & { id: string }>[];
+  updatedByUserId: string;
 };
 
 export const updateServerWelcomeQuestion = async (opts: UpdateServerWelcomeQuestionOpts) => {
@@ -1154,24 +1168,63 @@ export const updateServerWelcomeQuestion = async (opts: UpdateServerWelcomeQuest
 
   if (opts.answers.length > 10) return [null, generateError('Maximum number of answers reached.')] as const;
 
-  const validRoles = await prisma.serverRole.findMany({
-    where: {
-      serverId: opts.serverId,
-      OR: [{ botRole: false }, { botRole: null }],
-      id: {
-        in: opts.answers.flatMap((answer) => answer.roleIds || []).filter((roleId) => roleId),
-        not: server.defaultRoleId,
-      },
-    },
-    select: { id: true, botRole: true },
-  });
-  const validRoleIds = validRoles.map((validRole) => validRole.id);
-
   const existingAnswers = await prisma.serverWelcomeAnswer.findMany({
     where: { questionId: opts.id },
   });
   const existingAnswerIds = existingAnswers.map((answer) => answer.id);
   const removedAnswerIds = existingAnswerIds.filter((id) => !opts.answers.find((answer) => answer.id === id));
+
+  const validRoles = await prisma.serverRole.findMany({
+    where: {
+      serverId: opts.serverId,
+      OR: [{ botRole: false }, { botRole: null }],
+      id: {
+        in: removeDuplicates([
+          ...opts.answers.flatMap((answer) => answer.roleIds || []).filter((roleId) => roleId),
+          ...existingAnswers.flatMap((answer) => answer.roleIds),
+        ]),
+        not: server.defaultRoleId,
+      },
+    },
+    select: { id: true, botRole: true, order: true },
+  });
+  const validRoleIds = validRoles.map((validRole) => validRole.id);
+
+  if (server.createdById !== opts.updatedByUserId) {
+    const existingAnswerMap = new Map(existingAnswers.map((a) => [a.id, a]));
+    const changedRoleIds = new Set<string>();
+
+    for (const answer of opts.answers) {
+      if (!answer.roleIds) continue;
+      const existing = answer.id ? existingAnswerMap.get(answer.id) : undefined;
+      const prevRoleIds = existing?.roleIds || [];
+      const nextRoleIds = answer.roleIds.filter((roleId) => validRoleIds.includes(roleId));
+
+      for (const roleId of nextRoleIds) {
+        if (!prevRoleIds.includes(roleId)) changedRoleIds.add(roleId);
+      }
+      for (const roleId of prevRoleIds) {
+        if (!nextRoleIds.includes(roleId)) changedRoleIds.add(roleId);
+      }
+    }
+
+    for (const removedId of removedAnswerIds) {
+      const existing = existingAnswerMap.get(removedId);
+      for (const roleId of existing?.roleIds || []) {
+        changedRoleIds.add(roleId);
+      }
+    }
+
+    if (changedRoleIds.size) {
+      const [currentTopRole, topRoleError] = await getTopRole(opts.serverId, opts.updatedByUserId);
+      if (topRoleError) return [null, topRoleError] as const;
+
+      const hasHigherRole = validRoles.some((role) => changedRoleIds.has(role.id) && role.order >= currentTopRole.order);
+      if (hasHigherRole) {
+        return [null, generateError("One or more roles cannot be applied because you don't have priority.", 'answers')] as const;
+      }
+    }
+  }
 
   await prisma.$transaction([
     ...(removedAnswerIds.length

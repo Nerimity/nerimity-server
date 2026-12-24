@@ -70,6 +70,7 @@ async function route(req: Request, res: Response) {
     answers: body.answers,
     multiselect: body.multiselect,
     serverId: req.serverCache.id,
+    createdByUserId: req.userCache.id,
   });
   if (error) {
     return res.status(400).json(error);

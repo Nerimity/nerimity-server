@@ -71,6 +71,7 @@ async function route(req: Request, res: Response) {
   const [question, error] = await updateServerWelcomeQuestion({
     id: questionId,
     serverId: req.serverCache.id,
+    updatedByUserId: req.userCache.id,
     ...addToObjectIfExists('title', body.title),
     ...addToObjectIfExists('multiselect', body.multiselect),
     answers: body.answers,
