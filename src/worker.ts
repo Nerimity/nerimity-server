@@ -101,6 +101,17 @@ if (env.TYPE === 'api') {
     }),
   );
 
+
+  function logApi(req: any, res: any, next: any) {
+    console.log(req.method, req.originalUrl);
+    next();
+  }
+
+  app.use('/api', logApi);
+
+
+
+
   app.use('/api/status', (req, res) => {
     res.json({ status: "Online!" })
   });
@@ -121,11 +132,5 @@ if (env.TYPE === 'api') {
   app.use('/api', Oauth2Router);
   app.use('/api', CdnRouter);
 
-  function logApi(req: any, res: any, next: any) {
-    console.log(req.method, req.originalUrl);
-    next();
-  }
-
-  app.use('/api', logApi);
 
 }
