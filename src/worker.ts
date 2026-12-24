@@ -120,4 +120,12 @@ if (env.TYPE === 'api') {
   app.use('/api', WebhooksRouter);
   app.use('/api', Oauth2Router);
   app.use('/api', CdnRouter);
+
+  function logApi(req: any, res: any, next: any) {
+    console.log(req.method, req.originalUrl);
+    next();
+  }
+
+  app.use('/api', logApi);
+
 }
