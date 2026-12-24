@@ -42,11 +42,11 @@ async function route(req: Request, res: Response) {
   }
 
   const [response, err] = await removeMessageReaction({
+    ...body,
     serverId: req.serverCache?.id,
     channel: req.channelCache,
     channelId: req.channelCache.id,
     messageId: messageId!,
-    ...body,
     reactionRemovedByUserId: req.userCache.id,
   });
 

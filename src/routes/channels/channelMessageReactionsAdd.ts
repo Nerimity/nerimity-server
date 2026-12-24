@@ -53,11 +53,11 @@ async function route(req: Request, res: Response) {
   }
 
   const [response, err] = await addMessageReaction({
+    ...body,
     serverId: req.serverCache?.id,
     channel: req.channelCache,
     channelId: req.channelCache.id,
     messageId: messageId!,
-    ...body,
     reactedByUserId: req.userCache.id
 
   });
