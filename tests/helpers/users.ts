@@ -1,4 +1,4 @@
-import { postJson, type ApiError } from './apiClient';
+import { getJson, postJson, type ApiError } from './apiClient';
 import { genId } from './generateId';
 
 type RegisterPayload = {
@@ -32,3 +32,9 @@ export const createConfirmedUser = async () => {
   await emailConfirmCode(code, user.token);
   return user;
 };
+
+export const getUserDetails = (token: string, userId?: string) =>
+  getJson<{ user: { id: string; username: string } }>(userId ? `/users/${userId}` : '/users', { token });
+
+export const openDMChannel = (userId: string, token: string) =>
+  postJson<{ id: string; channelId: string }>(`/users/${userId}/open-channel`, { token });

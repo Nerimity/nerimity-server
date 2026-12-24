@@ -39,3 +39,28 @@ export async function postJson<TResponse>(path: string, opts: {body?: unknown, q
 
   return data;
 }
+
+export async function getJson<TResponse>(path: string, opts: { query?: Record<string, string>; token?: string } = {}): Promise<TResponse> {
+  const { token } = opts;
+
+  const url = new URL(`${apiBaseUrl()}${path}`);
+
+  if (opts.query) {
+    url.search = new URLSearchParams(opts.query).toString();
+  }
+  const res = await fetch(url.href, {
+    method: 'GET',
+    headers: {
+      ...(token ? { Authorization: token } : {}),
+    },
+  });
+
+  const data = (await res.json().catch(() => ({}))) as TResponse;
+
+  if (!res.ok) {
+    console.error(data);
+    throw Object.assign(new Error('Request failed'), { status: res.status, data });
+  }
+
+  return data;
+}
