@@ -56,9 +56,10 @@ async function route(req: Request, res: Response) {
     serverId: req.serverCache?.id,
     channel: req.channelCache,
     channelId: req.channelCache.id,
-    reactedByUserId: req.userCache.id,
-    messageId,
+    messageId: messageId!,
     ...body,
+    reactedByUserId: req.userCache.id
+
   });
 
   if (err) {
