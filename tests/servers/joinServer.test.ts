@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { registerUser } from '../helpers/users';
+import { emailConfirmCode, registerUser, sendEmailConfirmCode } from '../helpers/users';
 import { createServer, createServerInvite, joinServerInvite } from '../helpers/servers';
 import { genId } from '../helpers/generateId';
 
@@ -14,6 +14,9 @@ describe('joinServer', () => {
       username: `testuser_${suffix}`,
       password: 'pass1234',
     });
+
+
+
 
 
     const createServerResult = await createServer({
@@ -37,6 +40,11 @@ describe('joinServer', () => {
 
 
 
+    const sendConfirmCodeResult = await sendEmailConfirmCode(registerResult2.token);
+
+    const code = sendConfirmCodeResult.message.split(": ")[2]!;
+    await emailConfirmCode(code, registerResult2.token);
+
 
 
 
@@ -45,7 +53,7 @@ describe('joinServer', () => {
 
     expect(joinServerResult).toHaveProperty('id');
     expect(typeof joinServerResult.id).toBe('string');
-    
+
     expect(joinServerResult).toHaveProperty('name');
     expect(typeof joinServerResult.name).toBe('string');
     expect(joinServerResult.name).toBe(createServerResult.name);

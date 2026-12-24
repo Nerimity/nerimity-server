@@ -69,12 +69,12 @@ describe('createServerMessage', () => {
     });
 
 
-    const joinServerResult = await joinServerInvite(inviteRes.code, registerResult2.token);
-
     const sendConfirmCodeResult = await sendEmailConfirmCode(registerResult2.token);
 
     const code = sendConfirmCodeResult.message.split(": ")[2]!;
     await emailConfirmCode(code, registerResult2.token);
+    const joinServerResult = await joinServerInvite(inviteRes.code, registerResult2.token);
+
 
 
 
@@ -98,8 +98,8 @@ describe('createServerMessage', () => {
         }
         break;
       }
-    }  
-    
+    }
+
     expect(rateLimited).toBe(true);
     expect(count).toBe(21);
 
