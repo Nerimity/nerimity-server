@@ -299,8 +299,8 @@ async function route(req: Request, res: Response) {
 
   if (req.userCache.shadowBanned) {
     return res.json({
-      id: generateId(),
       ...body,
+      id: generateId(),
       createdBy: {
         id: req.userCache.id,
         username: req.userCache.username,
