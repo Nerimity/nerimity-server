@@ -74,6 +74,8 @@ export const joinVoiceChannel = async (userId: string, socketId: string, channel
     createSystemMessage({
       type: MessageType.CALL_STARTED,
       channelId,
+      channel: channelCache,
+      server: 'server' in channelCache ? channelCache.server : undefined,
       userId,
       serverId,
     });
